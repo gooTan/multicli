@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { UnifiedTool } from './registry.js';
 import { executeCommand } from '../utils/commandExecutor.js';
-import { formatCatalog } from '../modelCatalog.js';
+import { formatCatalog, formatCatalogData, getCatalog } from '../modelCatalog.js';
+import { getLiveCodexCatalog } from '../utils/liveCodexCatalog.js';
 import { getOpencodeClassifiedCatalog } from '../utils/opencodeCatalog.js';
 import { getAntigravityClassifiedCatalog } from '../utils/antigravityCatalog.js';
 import { CLI } from '../constants.js';
@@ -96,7 +97,17 @@ export const codexListModelsTool: UnifiedTool = {
   },
   category: 'codex',
   execute: async () => {
-    return formatCatalog('codex');
+    const live = await getLiveCodexCatalog();
+    if (live) {
+      return formatCatalogData(
+        live.catalog,
+        `Live list fetched from openai/codex at ${live.fetchedAt}. Static fallback tiers still apply.`,
+      );
+    }
+    return formatCatalogData(
+      getCatalog('codex'),
+      'Live fetch from openai/codex failed — this is the static list bundled at build time and may be outdated.',
+    );
   }
 };
 

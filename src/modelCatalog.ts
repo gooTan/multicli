@@ -110,8 +110,7 @@ const SELECTION_RULE =
   `Reserve "fast" only for trivial lookups, simple math, or quick one-line answers. ` +
   `When multiple model IDs are listed for a tier, prefer the one with the highest version number (newest and most capable).\n`;
 
-export function formatCatalog(cli: StaticCLIName): string {
-  const catalog = CATALOGS[cli];
+export function formatCatalogData(catalog: CLICatalog, extraNote?: string): string {
   const lines: string[] = [
     `${catalog.cli.toUpperCase()} — Available Models\n`,
     SELECTION_RULE,
@@ -125,5 +124,12 @@ export function formatCatalog(cli: StaticCLIName): string {
   }
 
   lines.push(`> ${catalog.note}`);
+  if (extraNote !== undefined) {
+    lines.push(`> ${extraNote}`);
+  }
   return lines.join('\n');
+}
+
+export function formatCatalog(cli: StaticCLIName): string {
+  return formatCatalogData(CATALOGS[cli]);
 }
