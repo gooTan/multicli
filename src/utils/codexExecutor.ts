@@ -8,6 +8,7 @@ export async function executeCodexCLI(
   sandbox?: string,
   approvalPolicy?: string,
   context?: ToolExecutionContext,
+  reasoningEffort?: string,
 ): Promise<string> {
   const args: string[] = [
     CLI.SUBCOMMANDS.EXEC, prompt,
@@ -16,6 +17,10 @@ export async function executeCodexCLI(
     CLI.CODEX_FLAGS.COLOR, "never",
     CLI.CODEX_FLAGS.MODEL, model,
   ];
+
+  if (reasoningEffort) {
+    args.push('-c', `model_reasoning_effort="${reasoningEffort}"`);
+  }
 
   if (sandbox) {
     args.push(CLI.CODEX_FLAGS.SANDBOX, sandbox);

@@ -8,6 +8,7 @@ const askCodexArgsSchema = z.object({
   model: z.string().min(1).describe("REQUIRED — you MUST first call List-Codex-Models, review the available model families and their strengths, then select the best model for your task's scope and complexity. It's the law. Empty strings will be rejected."),
   sandbox: z.enum(['read-only', 'workspace-write', 'danger-full-access']).optional().describe("Optional. Do NOT set unless explicitly needed. Sandbox mode: 'read-only' (safe), 'workspace-write' (default), or 'danger-full-access' (unrestricted)."),
   approvalPolicy: z.enum(['never', 'on-request', 'on-failure', 'untrusted']).optional().describe("Optional. Do NOT set unless explicitly needed. Approval policy: 'never', 'on-request' (default), 'on-failure', or 'untrusted'."),
+  reasoningEffort: z.enum(['minimal', 'low', 'medium', 'high', 'xhigh']).optional().describe("Optional. Reasoning effort passed to the Codex CLI as model_reasoning_effort. Omit to use the CLI's default."),
 });
 
 export const askCodexTool: UnifiedTool = {
@@ -21,7 +22,7 @@ export const askCodexTool: UnifiedTool = {
   execution: { taskSupport: 'optional' },
   timeoutClass: 'ask',
   execute: async (args, context) => {
-    const { prompt, model, sandbox, approvalPolicy } = args;
+    const { prompt, model, sandbox, approvalPolicy, reasoningEffort } = args;
 
     if (!prompt?.trim()) {
       throw new Error(ERROR_MESSAGES.NO_PROMPT_PROVIDED);
@@ -32,7 +33,8 @@ export const askCodexTool: UnifiedTool = {
       model as string,
       sandbox as string | undefined,
       approvalPolicy as string | undefined,
-      context
+      context,
+      reasoningEffort as string | undefined
     );
 
     return `${STATUS_MESSAGES.CODEX_RESPONSE}\n${result}`;
